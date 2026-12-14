@@ -19,68 +19,41 @@
       <button type="button" class="cart-btn" id="cart-btn">
         Cart <span class="badge" id="cart-count">0</span>
       </button>
+      <div class="user-box" id="user-box" hidden>
+        <span id="user-name"></span>
+        <button type="button" class="btn btn-sm" id="logout-btn">Log out</button>
+      </div>
     </div>
   </header>
 
   <main class="container">
 
-    <p id="status" class="status"></p>
-
-    <!-- Example markup for one product. Replace these static cards with ones rendered from the API. -->
-    <section id="products" class="products">
-      <article class="product featured">
-        <div class="product-image">
-          <span class="tag">Featured</span>
-          <span class="tag tag-sale">-8%</span>
-        </div>
-        <div class="product-body">
-          <h2 class="product-title">TechPro Laptop Pro</h2>
-          <p class="product-desc">High-performance laptop with 16GB RAM and 512GB SSD</p>
-          <p class="product-meta">★ 4.6 (128) · In stock: 25</p>
-          <div class="product-footer">
-            <p class="price">
-              <span class="old-price">$1,299.99</span>
-              <span class="sale">$1,199.99</span>
-            </p>
-            <button type="button" class="btn btn-primary btn-sm">Add to cart</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="product">
-        <div class="product-image"></div>
-        <div class="product-body">
-          <h2 class="product-title">SmartLife Smartphone X</h2>
-          <p class="product-desc">5G smartphone with 128GB storage and triple camera</p>
-          <p class="product-meta">★ 4.4 (89) · In stock: 50</p>
-          <div class="product-footer">
-            <p class="price">$899.99</p>
-            <button type="button" class="btn btn-primary btn-sm">Add to cart</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="product out-of-stock">
-        <div class="product-image">
-          <span class="tag tag-muted">Sold out</span>
-        </div>
-        <div class="product-body">
-          <h2 class="product-title">Wireless Earbuds Mini</h2>
-          <p class="product-desc">Compact earbuds with 24h battery life</p>
-          <p class="product-meta">★ 4.1 (42) · Out of stock</p>
-          <div class="product-footer">
-            <p class="price">$49.99</p>
-            <button type="button" class="btn btn-primary btn-sm" disabled>Add to cart</button>
-          </div>
-        </div>
-      </article>
+    <section id="login-section" class="login-section" hidden>
+      <form id="login-form" class="login-form">
+        <h1>Log in</h1>
+        <label>
+          Login
+          <input type="text" id="login-input" required autocomplete="username">
+        </label>
+        <label>
+          Password
+          <input type="password" id="password-input" required autocomplete="current-password">
+        </label>
+        <p id="login-error" class="status error"></p>
+        <button type="submit" class="btn btn-primary">Log in</button>
+      </form>
     </section>
 
-    <nav class="pagination" id="pagination">
-      <button type="button" class="btn" disabled>← Prev</button>
-      <span class="page-info">Page 1 of 6</span>
-      <button type="button" class="btn">Next →</button>
-    </nav>
+    <div id="shop" hidden>
+      <p id="status" class="status"></p>
+      <section id="products" class="products"></section>
+      <nav class="pagination" id="pagination">
+        <button type="button" class="btn">← Prev</button>
+        <span class="page-info"></span>
+        <button type="button" class="btn">Next →</button>
+      </nav>
+    </div>
+
   </main>
 
   <footer class="site-footer">

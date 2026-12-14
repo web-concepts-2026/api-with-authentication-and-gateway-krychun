@@ -1,3 +1,16 @@
+const TOKEN_KEY = 'token';
+
+const loginSection = document.getElementById('login-section');
+const loginForm = document.getElementById('login-form');
+const loginInput = document.getElementById('login-input');
+const passwordInput = document.getElementById('password-input');
+const loginError = document.getElementById('login-error');
+
+const shop = document.getElementById('shop');
+const userBox = document.getElementById('user-box');
+const userName = document.getElementById('user-name');
+const logoutBtn = document.getElementById('logout-btn');
+
 const productsContainer = document.getElementById('products');
 const statusElement = document.getElementById('status');
 const pagination = document.getElementById('pagination');
@@ -7,6 +20,56 @@ const nextBtn = pagination.querySelector('button:last-child');
 const pageInfo = pagination.querySelector('.page-info');
 
 let currentPage = 1;
+
+function getToken(){
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function saveToken(token){
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+function removeToken(){
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+function decodeTokenPayload(token){
+  const parts = token.split('.');
+  if (parts.length !== 3){
+    return null;
+  }
+
+  let base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+  while (base64.length % 4 !== 0){
+    base64 = base64 + '=';
+  }
+
+  try{
+    const json = atob(base64);
+    return JSON.parse(json);
+  } catch(err){
+    return null;
+  }
+}
+
+function showLoginForm(){
+  shop.hidden = true;
+  userBox.hidden = true;
+  loginSection.hidden = false;
+  passwordInput.value = '';
+}
+
+function showShop(login){
+  loginSection.hidden = true;
+  shop.hidden = false;
+  userBox.hidden = false;
+  userName.textContent = login;
+}
+
+function logout(){
+  removeToken();
+  showLoginForm();
+}
 
 function createProductCard(product){
   const article = document.createElement('article');
@@ -93,50 +156,108 @@ function createProductCard(product){
 }
 
 async function loadProducts(page){
+  let response;
   try{
-    statusElement.textContent = 'Loading';
-    const response = await fetch(`https://http-api-1.zavhorodnii.org/api/products?page=${page}&limit=10`);
-
-    if (!response.ok){
-      throw new Error(`Error! status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    statusElement.textContent = '';
-
-    const products = data.data;
-    const pagination = data.pagination;
-  
-    productsContainer.textContent = '';
-
-    products.forEach(product => {
-      const card = createProductCard(product);
-      productsContainer.appendChild(card);
+    response = await fetch('/api/products?page=' + page + '&limit=10', {
+      headers: { 'Authorization': 'Bearer ' + getToken() }
     });
+  } catch(error){
+    statusElement.textContent = 'Server is unavailable';
+    return;
+  }
 
-    currentPage = pagination.page;
-    pageInfo.textContent = `Page ${pagination.page} of ${pagination.totalPages}`;
+  if (response.status === 401){
+    logout();
+    return;
+  }
 
-    prevBtn.disabled = !pagination.hasPrev;
-    nextBtn.disabled = !pagination.hasNext;
-  } catch (error){
-    console.error('Error fetching products: ', error);
+  if (response.ok === false){
     productsContainer.textContent = 'Failed to load products. Please try again';
     statusElement.textContent = '';
+    return;
+  }
+
+  const data = await response.json();
+  statusElement.textContent = '';
+  productsContainer.textContent = '';
+
+  for (const product of data.data){
+    const card = createProductCard(product);
+    productsContainer.appendChild(card);
+  }
+
+  currentPage = data.pagination.page;
+  pageInfo.textContent = 'Page ' + data.pagination.page + ' of ' + data.pagination.totalPages;
+  prevBtn.disabled = !data.pagination.hasPrev;
+  nextBtn.disabled = !data.pagination.hasNext;
+}
+
+async function handleLogin(event){
+  event.preventDefault();
+  loginError.textContent = '';
+  const credentials = {login: loginInput.value, password: passwordInput.value};
+
+  let response;
+  try{
+    response = await fetch('/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credentials)
+    });
+  } catch(error){
+    loginError.textContent = 'Server is unavailable';
+    return;
+  }
+
+  if (response.status === 401){
+    loginError.textContent = 'Wrong login or password';
+    return;
+  }
+
+  if (response.ok === false){
+    loginError.textContent = 'Login failed, please try again';
+    return;
+  }
+
+  const data = await response.json();
+  saveToken(data.token);
+  startApp();
+}
+
+function startApp(){
+  const token = getToken();
+
+  if (token === null){
+    showLoginForm();
+    return;
+  }
+
+  const payload = decodeTokenPayload(token);
+  if (payload === null){
+    logout();
+    return;
+  }
+
+  showShop(payload.login);
+  loadProducts(1);
+}
+
+function showPrevPage(){
+  if (currentPage > 1) {
+    loadProducts(currentPage - 1);
   }
 }
 
-prevBtn.addEventListener('click', () => {
-  if (currentPage > 1){
-    loadProducts(currentPage - 1);
-  }
-});
-
-nextBtn.addEventListener('click', () => {
+function showNextPage(){
   loadProducts(currentPage + 1);
-});
+}
 
-loadProducts(1);
+loginForm.addEventListener('submit', handleLogin);
+logoutBtn.addEventListener('click', logout);
+prevBtn.addEventListener('click', showPrevPage);
+nextBtn.addEventListener('click', showNextPage);
+
+startApp();
 
 
 
