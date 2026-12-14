@@ -1,0 +1,29 @@
+{
+  "name": "api-with-authentication-and-gateway-krychun",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node --env-file=.env server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/web-concepts-2026/api-with-authentication-and-gateway-krychun.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/web-concepts-2026/api-with-authentication-and-gateway-krychun/issues"
+  },
+  "homepage": "https://github.com/web-concepts-2026/api-with-authentication-and-gateway-krychun#readme",
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.9"
+  }
+}
